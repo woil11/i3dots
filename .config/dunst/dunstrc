@@ -1,0 +1,105 @@
+# ~/.config/dunst/dunstrc
+# Тёмная тема под палитру wal (soft-rose.jpg)
+
+[global]
+    monitor = 0
+    follow = none
+
+    width = 380
+    height = (0, 300)
+    origin = top-right
+    offset = (16, 48)
+    scale = 0
+
+    notification_limit = 20
+
+    progress_bar = true
+    progress_bar_height = 8
+    progress_bar_frame_width = 1
+    progress_bar_min_width = 150
+    progress_bar_max_width = 380
+    progress_bar_corner_radius = 4
+
+    icon_corner_radius = 10
+    icon_position = left
+    min_icon_size = 48
+    max_icon_size = 72
+    enable_recursive_icon_lookup = true
+    icon_theme = "Adwaita,breeze,hicolor"
+    icon_path = "/usr/share/icons/Adwaita/48x48/status/:/usr/share/icons/Adwaita/48x48/devices/"
+
+    transparency = 8
+    separator_height = 1
+    separator_color = "#2a2c3a"
+    padding = 14
+    horizontal_padding = 16
+    text_icon_padding = 14
+    frame_width = 1
+    frame_color = "#3a3550"
+    gap_size = 10
+    corner_radius = 14
+    corners = all
+
+    sort = yes
+    indicate_hidden = yes
+    word_wrap = yes
+    ellipsize = middle
+    ignore_newline = no
+
+    font = "MesloLGS Nerd Font 10"
+    line_height = 0
+    markup = full
+
+    # %a — приложение-источник, %s — отправитель/заголовок, %b — текст
+    format = "<span size='small' foreground='#A1ADCF'>%a</span> <span foreground='#7B869D'>·</span> <b>%s</b>\n<span foreground='#c3c7d8'>%b</span>"
+    alignment = left
+    vertical_alignment = center
+
+    show_age_threshold = 60
+    stack_duplicates = true
+    hide_duplicate_count = false
+    show_indicators = yes
+
+    sticky_history = yes
+    history_length = 50
+    dmenu = rofi -dmenu -p "Уведомления:"
+    browser = xdg-open
+    always_run_script = true
+
+    title = Dunst
+    class = Dunst
+    ignore_dbusclose = false
+
+    mouse_left_click = close_current
+    mouse_middle_click = do_action, close_current
+    mouse_right_click = close_all
+
+[experimental]
+    per_monitor_dpi = false
+    pause_on_mouse_over = true
+
+# Системный мусор / низкий приоритет
+[urgency_low]
+    background = "#14151f"
+    foreground = "#8b90a6"
+    frame_color = "#2a2c3a"
+    timeout = 6
+    default_icon = dialog-information
+
+# Обычные уведомления (чаты, приложения)
+[urgency_normal]
+    background = "#171826"
+    foreground = "#d9dce4"
+    frame_color = "#A1ADCF"
+    timeout = 8
+    override_pause_level = 30
+    default_icon = dialog-information
+
+# Важное
+[urgency_critical]
+    background = "#2a1420"
+    foreground = "#ffe3ec"
+    frame_color = "#D595AC"
+    timeout = 0
+    override_pause_level = 60
+    default_icon = dialog-warning

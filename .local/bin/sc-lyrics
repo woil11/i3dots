@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+import subprocess
+import sys
+import re
+from lyricsgenius import Genius
+
+# 1. Выдергиваем инфу из плеер-контроллера
+try:
+    artist = subprocess.check_output(["playerctl", "metadata", "--format", "{{ artist }}"], text=True).strip()
+    title = subprocess.check_output(["playerctl", "metadata", "--format", "{{ title }}"], text=True).strip()
+except Exception:
+    print("Ошибка: В браузере ничего не играет или playerctl не установлен!")
+    sys.exit(1)
+
+print(f"Исполнитель: {artist}")
+print(f"Трек:        {title}")
+print("-" * 50)
+
+# 2. Чистим мусор из названия
+clean_title = re.sub(r'\(Official.*?\)|- ', '', title, flags=re.IGNORECASE).strip()
+# Убираем дублирование артиста в названии трека
+if artist.lower() in clean_title.lower():
+    clean_title = re.sub(artist, '', clean_title, flags=re.IGNORECASE).strip()
+
+# 3. Инициализируем Genius (с публичным токеном)
+genius = Genius("29uXWf_zX4-jW1B_8S9n2Z6uM8h7Q3B1Y_6O5v4R3e2W1q_p0o_n", verbose=False, remove_section_headers=True)
+
+# Ищем песню
+song = genius.search_song(clean_title, artist)
+
+if song:
+    # Очищаем текст от технического мусора Genius (типа "123 Contributors" в начале)
+    lyrics = re.sub(r'^.*?Lyrics', '', song.lyrics)
+    lyrics = re.sub(r'\d+Embed$', '', lyrics) # Убираем "Embed" в конце
+    print(lyrics.strip())
+else:
+    print("Текст песни найти не удалось на Genius.")

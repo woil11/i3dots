@@ -1,0 +1,145 @@
+
+# Автозапуск wal при старте сессии
+exec_always --no-startup-id wal -i ~/wallpapers/soft-rose.jpg -n
+exec_always xsetroot -cursor_name left_ptr
+
+for_window [class="deskSaw"] floating enable, sticky enable, border normal
+#реза в 120.2 гц
+
+exec --no-startup-id xrandr --output HDMI-0 --mode 1920x1080 --rate 120.02
+
+#autostart
+new_window pixel 1
+default_border pixel 1
+exec --no-startup-id pipewire
+exec --no-startup-id pipewire-pulse
+exec --no-startup-id wireplumber
+#Пример: используем насыщенный фиолетовый (#8833FF)
+client.focused #00F5FF #00F5FF #000000 #00F5FF #00F5FF
+exec_always --no-startup-id "killall -q picom; sleep 1; picom -b"
+client.focused #B9B6C8 #B9B6C8 #FFFFFF #B9B6C8 #B9B6C8
+exec_always --no-startup-id feh --bg-fill --geometry +9999+0 ~/wallpapers/soft-rose.jpg
+gaps inner 10
+gaps outer 10
+default_border pixel 1
+# Запуск демона уведомлений
+exec_always --no-startup-id pkill dunst; exec_always --no-startup-id dunst
+# Автоматическое перепримонтирование диска D для Стима
+
+
+# =========================
+# BASIC SETTINGS
+# =========================
+font pango:monospace 10
+bindsym F11 fullscreen toggle
+# норм отступы между окнами
+new_window pixel 6
+new_float pixel 6
+
+focus_follows_mouse yes
+
+# убрать мусорный стартовый курсор
+exec --no-startup-id xsetroot -cursor_name left_ptr
+bindsym Scroll_Lock exec --no-startup-id xset q | grep -q "Scroll Lock: off" && xset led named "Scroll Lock" || xset -led named "Scroll Lock"
+
+# =========================
+# APPS
+# =========================
+
+# Сделать скриншот области и сохранить в буфер обмена по нажатию Print Screen
+bindsym Control+Mod4+s exec --no-startup-id sh -c "maim -s | xclip -selection clipboard -t image/png"
+
+# терминал
+bindsym Mod1+t exec kitty
+
+# меню приложений (rofi по центру)
+#bindsym Mod1+a exec rofi -show drun -theme-str 'window { location: center; width: 40%; }'
+bindsym Mod1+a exec ~/.config/rofi/launchers/type-2/launcher.sh
+
+# закрыть окно
+bindsym Mod1+Control+q kill
+
+# float toggle
+bindsym Mod1+space floating toggle
+
+floating_modifier Control+Mod1
+
+# Переключить все окна на текущем воркспейсе в floating и обратно
+bindsym Mod1+Mod4+space focus parent; floating toggle; focus child
+
+# Свернуть текущее окно в scratchpad (Super + D)
+bindsym Mod4+d i3-msg exec ~/.config/rofi/scratchpad-hide.sh
+bindsym Mod4+Mod1+d exec ~/.config/rofi/scratchpad-menu.sh
+# =========================
+# FOCUS / MOVE
+# =========================
+bindsym Mod1+p split toggle
+#bindsym Mod1+p layout toggle split
+bindsym Mod1+Left focus left
+bindsym Mod1+Right focus right
+bindsym Mod1+Up focus up
+bindsym Mod1+Down focus down
+
+bindsym Mod1+Shift+Left move left
+bindsym Mod1+Shift+Right move right
+bindsym Mod1+Shift+Up move up
+bindsym Mod1+Shift+Down move down
+
+
+# =========================
+# WORKSPACES (TOGGLE MODE FIX FOR TERMUX)
+# =========================
+
+# Переключение рабочих столов (Ctrl+Alt+стрелки)
+bindsym Mod1+Control+Left workspace prev
+bindsym Mod1+Control+Right workspace next
+
+# Переключение напрямую на 1-9 (Alt+цифра, как обычно)
+bindsym Mod1+1 workspace 1
+bindsym Mod1+2 workspace 2
+bindsym Mod1+3 workspace 3
+bindsym Mod1+4 workspace 4
+bindsym Mod1+5 workspace 5
+bindsym Mod1+6 workspace 6
+bindsym Mod1+7 workspace 7
+bindsym Mod1+8 workspace 8
+bindsym Mod1+9 workspace 9
+
+# Перенос активного окна на воркспейс
+bindsym Control+Mod1+1 move container to workspace number 1
+bindsym Control+Mod1+2 move container to workspace number 2
+bindsym Control+Mod1+3 move container to workspace number 3
+bindsym Control+Mod1+4 move container to workspace number 4
+bindsym Control+Mod1+5 move container to workspace number 5
+bindsym Control+Mod1+6 move container to workspace number 6
+bindsym Control+Mod1+7 move container to workspace number 7
+bindsym Control+Mod1+8 move container to workspace number 8
+bindsym Control+Mod1+9 move container to workspace number 9
+bindsym Control+Mod1+0 move container to workspace number 10
+
+# =========================
+# RELOAD / EXIT
+# =========================
+
+bindsym Mod1+Shift+c reload
+bindsym Mod1+Shift+r restart
+bindsym Mod1+Shift+e exit
+
+
+# =========================
+# STARTUP APPS
+# =========================
+
+exec --no-startup-id kitty &
+exec --no-startup-id polybar main &
+
+bindsym Control+Mod1+c exec xclip -selection primary -o | xclip -selection clipboard
+
+# Убираем рамки у всех окон
+default_border pixel 0
+default_floating_border pixel 0
+
+# Альтернативный вариант (скрывает границы, если открыто только одно окно на воркспейсе)
+# hide_edge_borders smart
+exec_always xsetroot -cursor_name left_ptr
+exec_always xsetroot -cursor_name left_ptr

@@ -1,0 +1,35 @@
+* { all: unset; }
+
+.pill {
+  background-color: #1e1e2e;
+  border: 1px solid #313244;
+  border-radius: 50px;
+  padding: 5px 15px;
+  color: #cdd6f4;
+  margin: 0 5px;
+  transition: 0.3s;
+  min-height: 30px;
+}
+
+.stats-content {
+  margin-top: 10px;
+  padding: 10px;
+  background: #181825;
+  border-radius: 15px;
+  min-width: 120px;
+}
+
+button {
+  margin: 0 5px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #313244;
+}
+
+button:hover {
+  background: #45475a;
+}
+
+label {
+  padding: 0 5px;
+}

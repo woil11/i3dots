@@ -1,0 +1,39 @@
+(defvar reveal_ws false)
+(defvar reveal_stats false)
+(defvar reveal_sys false)
+
+(defpoll wifi :interval "5s" "nmcli -t -f active,ssid dev wifi | grep '^yes' | cut -d: -f2")
+(defpoll volume :interval "1s" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print $2 * 100}'")
+
+(defwidget workspace_pill []
+  (eventbox :onhover "eww update reveal_ws=true" :onhoverlost "eww update reveal_ws=false"
+    (box :class "pill" :orientation "h" :space-evenly false :hexpand false
+      (label :text "")
+      (revealer :reveal reveal_ws :transition "slideleft"
+        (box :space-evenly false (for i in {1..10} (button :onclick "i3-msg workspace ${i}" "${i}")))))))
+
+(defwidget time_stats_pill []
+  (eventbox :onhover "eww update reveal_stats=true" :onhoverlost "eww update reveal_stats=false"
+    (box :class "pill" :orientation "v" :space-evenly false
+      (label :text "13:31")
+      (revealer :reveal reveal_stats :transition "slideup"
+        (box :orientation "v" :class "stats-content"
+          (label :text "CPU: ${round(EWW_CPU.avg, 0)}%")
+          (label :text "RAM: ${round(EWW_RAM.used_mem_perc, 0)}%"))))))
+
+(defwidget sys_pill []
+  (eventbox :onhover "eww update reveal_sys=true" :onhoverlost "eww update reveal_sys=false"
+    (box :class "pill" :orientation "h" :space-evenly false
+      (label :text "")
+      (revealer :reveal reveal_sys :transition "slideright"
+        (box :space-evenly false
+          (label :text "Vol: ${round(volume, 0)}%")
+          (label :text "Net: ${wifi}")
+          (button :onclick "poweroff" "⏻"))))))
+
+(defwindow mybar
+  :monitor 0
+  :geometry (geometry :x "0%" :y "5px" :width "98%" :height "40px" :anchor "top center")
+  :stacking "fg"
+  :windowtype "dock"
+  (centerbox :orientation "h" (workspace_pill) (time_stats_pill) (sys_pill)))

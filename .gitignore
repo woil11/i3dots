@@ -1,0 +1,10 @@
+# backups / misc
+*.bak
+*.swp
+*.swo
+*~
+
+# secrets
+.env
+*.secret
+gh_token

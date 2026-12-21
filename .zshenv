@@ -1,0 +1,1 @@
+export RUSAPIX_API_KEY="${RUSAPIX_API_KEY:-}"

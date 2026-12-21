@@ -1,0 +1,90 @@
+#autostart
+exec --no-startup-id picom
+exec --no-startup-id feh --bg-fill ~/wallpapers/purple.png
+gaps inner 10
+gaps outer 10
+# =========================
+# BASIC SETTINGS
+# =========================
+font pango:monospace 10
+
+# норм отступы между окнами
+new_window pixel 6
+new_float pixel 6
+
+focus_follows_mouse yes
+
+# убрать мусорный стартовый курсор
+exec --no-startup-id xsetroot -cursor_name left_ptr
+
+
+# =========================
+# APPS
+# =========================
+
+# терминал
+bindsym Mod1+t exec kitty
+
+# меню приложений (rofi по центру)
+#bindsym Mod1+a exec rofi -show drun -theme-str 'window { location: center; width: 40%; }'
+bindsym Mod1+a exec rofi -show drun
+
+# закрыть окно
+bindsym Mod1+Control+q kill
+
+# float toggle
+bindsym Mod1+space floating toggle
+floating_modifier Control+Mod1
+# =========================
+# FOCUS / MOVE
+# =========================
+bindsym Mod1+p split toggle 
+#bindsym Mod1+p layout toggle split
+bindsym Mod1+Left focus left
+bindsym Mod1+Right focus right
+bindsym Mod1+Up focus up
+bindsym Mod1+Down focus down
+
+bindsym Mod1+Shift+Left move left
+bindsym Mod1+Shift+Right move right
+bindsym Mod1+Shift+Up move up
+bindsym Mod1+Shift+Down move down
+
+
+# =========================
+# WORKSPACES (TOGGLE MODE FIX FOR TERMUX)
+# =========================
+
+# Переключение рабочих столов (Ctrl+Alt+стрелки)
+bindsym Mod1+Control+Left workspace prev
+bindsym Mod1+Control+Right workspace next
+
+# Переключение напрямую на 1-9 (Alt+цифра, как обычно)
+bindsym Mod1+1 workspace 1
+bindsym Mod1+2 workspace 2
+bindsym Mod1+3 workspace 3
+bindsym Mod1+4 workspace 4
+bindsym Mod1+5 workspace 5
+bindsym Mod1+6 workspace 6
+bindsym Mod1+7 workspace 7
+bindsym Mod1+8 workspace 8
+bindsym Mod1+9 workspace 9
+   
+# =========================
+# RELOAD / EXIT
+# =========================
+
+bindsym Mod1+Shift+c reload
+bindsym Mod1+Shift+r restart
+bindsym Mod1+Shift+e exit
+
+
+# =========================
+# STARTUP APPS
+# =========================
+
+exec --no-startup-id kitty &
+exec --no-startup-id polybar main &
+
+bindsym Control+Mod1+c exec xclip -selection primary -o | xclip -selection clipboard
+

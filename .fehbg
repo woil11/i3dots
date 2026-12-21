@@ -1,0 +1,2 @@
+#!/bin/sh
+feh --no-fehbg --bg-fill --geometry +9999+0 '/home/woil/wallpapers/soft-rose.jpg' 

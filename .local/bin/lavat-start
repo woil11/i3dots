@@ -1,0 +1,11 @@
+#!/bin/bash
+# Загружаем переменные pywal
+source ~/.cache/wal/colors.sh
+
+# Убираем символ # из HEX-кодов, чтобы передать их в lavat
+# Используем color4 для основного цвета и color2 для "ободка" (rim)
+CLEAN_C=${color4#\#}
+CLEAN_K=${color2#\#}
+
+# Запускаем с флагом -g (gradient mode)
+lavat -g -c "$CLEAN_C" -k "$CLEAN_K"

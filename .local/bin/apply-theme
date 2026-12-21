@@ -1,0 +1,12 @@
+#!/bin/bash
+# Загружаем цвета
+source ~/.config/themer/colors.conf
+
+# Генерируем конфиг для Kitty из шаблона
+envsubst < ~/.config/themer/templates/kitty.conf > ~/.config/kitty/colors.conf
+
+# Обновляем Kitty
+kitty @ set-colors --all ~/.config/kitty/colors.conf
+
+# Применяем цвета к Polybar (через env-переменные или sed)
+sed -i "s/primary = .*/primary = $CYAN/" ~/.config/polybar/config.ini
