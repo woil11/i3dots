@@ -1,6 +1,6 @@
 
 # Автозапуск wal при старте сессии
-exec_always --no-startup-id wal -i ~/wallpapers/soft-rose.jpg -n
+exec_always --no-startup-id sh -c 'img=$(cat ~/.cache/wal/wal 2>/dev/null); [ -f "$img" ] || img=$HOME/wallpapers/soft-rose.jpg; wal -i "$img" -n'
 exec_always xsetroot -cursor_name left_ptr
 
 for_window [class="deskSaw"] floating enable, sticky enable, border normal
@@ -18,7 +18,7 @@ exec --no-startup-id wireplumber
 client.focused #00F5FF #00F5FF #000000 #00F5FF #00F5FF
 exec_always --no-startup-id "killall -q picom; sleep 1; picom -b"
 client.focused #B9B6C8 #B9B6C8 #FFFFFF #B9B6C8 #B9B6C8
-exec_always --no-startup-id feh --bg-fill --geometry +9999+0 ~/wallpapers/soft-rose.jpg
+exec_always --no-startup-id sh -c 'img=$(cat ~/.cache/wal/wal 2>/dev/null); [ -f "$img" ] || img=$HOME/wallpapers/soft-rose.jpg; feh --bg-fill --geometry +9999+0 "$img"'
 gaps inner 10
 gaps outer 10
 default_border pixel 1
@@ -55,6 +55,9 @@ bindsym Mod1+t exec kitty
 # меню приложений (rofi по центру)
 #bindsym Mod1+a exec rofi -show drun -theme-str 'window { location: center; width: 40%; }'
 bindsym Mod1+a exec ~/.config/rofi/launchers/type-2/launcher.sh
+
+# выбор обоев (rofi dmenu) + wal
+bindsym Mod4+w exec --no-startup-id ~/.config/rofi/scripts/wallpaper.sh
 
 # закрыть окно
 bindsym Mod1+Control+q kill

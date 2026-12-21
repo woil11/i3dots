@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Пикер обоев: только превью, листание влево/вправо со слайд-анимацией.
+Управление: ←/→ — листать, Enter/Space — применить (feh + wal), Esc/q — выход.
+"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import tkinter as tk
+
+from PIL import Image, ImageTk
+
+WALL_DIR = os.path.expanduser(os.environ.get("WALLPAPER_DIR", "~/wallpapers"))
+EXTS = (".jpg", ".jpeg", ".png", ".webp", ".bmp")
+ANIM_MS = 220
+BG = "#0e0e12"
+WAL_CACHE = os.path.expanduser("~/.cache/wal")
+
+
+def run_quiet(cmd, stdin=None):
+    try:
+        subprocess.run(cmd, stdin=stdin, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=5)
+    except Exception:
+        pass
+
+
+def reload_pywal():
+    xres = os.path.join(WAL_CACHE, "colors.Xresources")
+    if os.path.exists(xres) and shutil.which("xrdb"):
+        try:
+            with open(xres, "rb") as f:
+                run_quiet(["xrdb", "-merge"], stdin=f)
+        except Exception:
+            pass
+
+    kitty_conf = os.path.join(WAL_CACHE, "colors-kitty.conf")
+    kitty = shutil.which("kitty")
+    if kitty and os.path.exists(kitty_conf):
+        for sock in glob.glob(os.path.join(tempfile.gettempdir(), "kitty-*")):
+            if os.path.exists(sock):
+                run_quiet([kitty, "@", "--to", f"unix:{sock}", "set-colors",
+                           "--all", "--configured", kitty_conf,
+                           "color4=#00d7ff", "color12=#00d7ff"])
+
+    if shutil.which("polybar-msg"):
+        run_quiet(["polybar-msg", "cmd", "restart"])
+    elif shutil.which("polybar"):
+        run_quiet(["pkill", "-USR1", "polybar"])
+
+    seq = os.path.join(WAL_CACHE, "sequences")
+    if os.path.exists(seq):
+        try:
+            with open(seq, "rb") as f:
+                data = f.read()
+            uid = os.getuid()
+            for dev in glob.glob("/dev/pts/[0-9]*"):
+                try:
+                    if os.stat(dev).st_uid != uid:
+                        continue
+                    with open(dev, "wb", buffering=0) as tty:
+                        tty.write(data)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+    if shutil.which("dunstctl"):
+        run_quiet(["dunstctl", "reload"])
+
+
+def list_wallpapers():
+    try:
+        names = [
+            f for f in os.listdir(WALL_DIR)
+            if f.lower().endswith(EXTS) and os.path.isfile(os.path.join(WALL_DIR, f))
+        ]
+    except OSError:
+        return []
+    valid = []
+    for f in sorted(names, key=str.lower):
+        try:
+            with Image.open(os.path.join(WALL_DIR, f)) as im:
+                im.verify()
+        except Exception:
+            continue
+        valid.append(f)
+    return valid
+
+
+class Picker:
+    def __init__(self, root, files):
+        self.root = root
+        self.files = files
+        self.n = len(files)
+        self.idx = 0
+        self.animating = False
+        self.anim_id = None
+        self.cache = {}
+        self.canvas_items = []
+
+        self.w = root.winfo_screenwidth()
+        self.h = root.winfo_screenheight()
+        self.step = self.w
+        self.max_w = int(self.w * 0.78)
+        self.max_h = int(self.h * 0.80)
+
+        self.canvas = tk.Canvas(root, width=self.w, height=self.h,
+                                bg=BG, highlightthickness=0, bd=0)
+        self.canvas.pack(fill="both", expand=True)
+
+        self.root.bind("<Right>", lambda e: self.slide(+1))
+        self.root.bind("<Left>", lambda e: self.slide(-1))
+        self.root.bind("<Return>", lambda e: self.apply())
+        self.root.bind("<space>", lambda e: self.apply())
+        self.root.bind("<Escape>", lambda e: self.close())
+        self.root.bind("<q>", lambda e: self.close())
+        self.canvas.bind("<Button-1>", self.on_click)
+        self.canvas.bind("<Button-4>", lambda e: self.slide(-1))
+        self.canvas.bind("<Button-5>", lambda e: self.slide(+1))
+
+        self.render_slots(offset=0)
+
+    def photo(self, i):
+        i %= self.n
+        if i not in self.cache:
+            path = os.path.join(WALL_DIR, self.files[i])
+            try:
+                im = Image.open(path)
+                im = im.convert("RGB")
+                im.thumbnail((self.max_w, self.max_h), Image.LANCZOS)
+                self.cache[i] = ImageTk.PhotoImage(im)
+            except Exception:
+                self.cache[i] = ImageTk.PhotoImage(
+                    Image.new("RGB", (int(self.max_w * 0.6), int(self.max_h * 0.6)), BG)
+                )
+        return self.cache[i]
+
+    def render_slots(self, offset):
+        for item in self.canvas_items:
+            self.canvas.delete(item)
+        self.canvas_items = []
+        cx, cy = self.w // 2, self.h // 2
+        for rel in (-1, 0, 1):
+            i = (self.idx + rel) % self.n
+            img = self.photo(i)
+            x = cx + rel * self.step + offset
+            self.canvas_items.append(
+                self.canvas.create_image(x, cy, image=img, anchor="center")
+            )
+
+    def move_slots(self, offset):
+        cx = self.w // 2
+        for rel, item in zip((-1, 0, 1), self.canvas_items):
+            self.canvas.coords(item, cx + rel * self.step + offset, self.h // 2)
+
+    def slide(self, direction):
+        if self.animating or self.n < 2:
+            return
+        self.animating = True
+        target = -direction * self.step
+        frames = max(1, int(ANIM_MS / 16))
+        frame = [0]
+
+        def tick():
+            frame[0] += 1
+            p = min(1.0, frame[0] / frames)
+            ease = 1 - (1 - p) ** 3
+            self.move_slots(int(target * ease))
+            if p < 1.0:
+                self.anim_id = self.root.after(16, tick)
+            else:
+                self.idx = (self.idx + direction) % self.n
+                self.animating = False
+                self.anim_id = None
+                self.render_slots(offset=0)
+
+        self.anim_id = self.root.after(16, tick)
+
+    def on_click(self, event):
+        if event.x > self.w // 2:
+            self.slide(+1)
+        else:
+            self.slide(-1)
+
+    def apply(self):
+        path = os.path.join(WALL_DIR, self.files[self.idx])
+        feh = shutil.which("feh") or "/usr/bin/feh"
+        wal = shutil.which("wal") or os.path.expanduser("~/.local/bin/wal")
+        self.close()
+        run_quiet([feh, "--bg-fill", "--geometry", "+9999+0", path])
+        run_quiet([wal, "-i", path, "-n"])
+        reload_pywal()
+
+    def close(self):
+        if self.anim_id is not None:
+            try:
+                self.root.after_cancel(self.anim_id)
+            except Exception:
+                pass
+        self.root.destroy()
+
+
+def main():
+    files = list_wallpapers()
+    if not files:
+        print(f"Нет обоев в {WALL_DIR}", file=sys.stderr)
+        sys.exit(1)
+
+    test_mode = "--test" in sys.argv
+    root = tk.Tk()
+    root.title("wallpaper-picker")
+    root.configure(bg=BG)
+    root.attributes("-fullscreen", True)
+    try:
+        root.attributes("-topmost", True)
+        root.attributes("-alpha", 0.94)
+    except Exception:
+        pass
+    Picker(root, files)
+    root.update_idletasks()
+    root.focus_force()
+    root.after(100, root.focus_force)
+    if test_mode:
+        root.after(1200, root.destroy)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
