@@ -29,10 +29,3 @@ cd ~/dotfiles
 - `.local/bin/` — `apply-theme`, `lavat-start`, `sc-lyrics`
 - `wallpapers/` — обои
 
-## Секреты
-
-`RUSAPIX_API_KEY` вырезан из `.zshenv`/`.zshrc` и читается из окружения:
-
-```sh
-export RUSAPIX_API_KEY="ваш_ключ"   # добавьте в ~/.config/secrets или ~/.zshenv.local
-```
